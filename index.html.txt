@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>DEVANSH FITNESS | AI Gym Coach & Transformation OS</title>
+  <style>
+    :root { --bg: #050810; --card: #0f1626; --border: #1e293b; --accent: #a3e635; --cyan: #38bdf8; --red: #f43f5e; --text: #f8fafc; --muted: #94a3b8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: radial-gradient(circle at top right, #111c33 0%, #050810 45%); color: var(--text); padding-bottom: 135px; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 14px rgba(163, 230, 53, 0.16); } 50% { box-shadow: 0 0 26px rgba(163, 230, 53, 0.38); } }
+    .anim-in { animation: fadeSlideUp 0.35s ease forwards; }
+
+    /* Auth Screen */
+    .auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px; background: radial-gradient(circle at top, #152238 0%, #050810 60%); }
+    .auth-card { background: var(--card); border: 2px solid var(--accent); border-radius: 22px; padding: 22px; width: 100%; max-width: 430px; box-shadow: 0 20px 50px rgba(0,0,0,0.9); }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #070b14; padding: 4px; border-radius: 12px; margin: 14px 0; }
+    .auth-tab { padding: 10px; text-align: center; font-size: 13px; font-weight: 800; color: var(--muted); border-radius: 9px; cursor: pointer; }
+    .auth-tab.active { background: var(--accent); color: #000; }
+
+    .f-group { margin-bottom: 11px; }
+    .f-group label { display: block; font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+    .f-group input, .f-group select { width: 100%; background: #060912; border: 1px solid var(--border); color: #fff; padding: 11px 12px; border-radius: 11px; font-size: 14px; outline: none; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .primary-btn { width: 100%; background: var(--accent); color: #000; border: none; padding: 14px; border-radius: 13px; font-weight: 900; font-size: 15px; cursor: pointer; margin-top: 8px; }
+    .primary-btn:active { transform: scale(0.98); }
+
+    /* Header */
+    .header { background: rgba(10, 15, 28, 0.92); backdrop-filter: blur(12px); padding: 12px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .brand-name { font-size: 17px; font-weight: 900; color: #fff; line-height: 1.1; }
+    .brand-name span { color: var(--accent); display: block; font-size: 10px; letter-spacing: 1.5px; }
+    .user-chip { background: rgba(163, 230, 53, 0.15); border: 1px solid var(--accent); color: var(--accent); padding: 6px 11px; border-radius: 20px; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+
+    .container { padding: 16px; max-width: 620px; margin: auto; }
+
+    /* Fuel Bar */
+    .fuel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .fuel-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; }
+    .fuel-lbl { font-size: 10.5px; color: var(--muted); font-weight: 800; }
+    .fuel-val { font-size: 15.5px; font-weight: 900; color: #fff; margin-top: 2px; }
+    .fuel-btn { background: rgba(163, 230, 53, 0.14); color: var(--accent); border: 1px solid var(--accent); border-radius: 8px; padding: 5px 9px; font-weight: 800; font-size: 11.5px; cursor: pointer; }
+
+    /* Hero & Week Grid */
+    .hero-split { background: linear-gradient(135deg, #172540 0%, #0c1322 100%); border: 2px solid var(--accent); border-radius: 22px; padding: 20px; cursor: pointer; margin-bottom: 20px; animation: pulseGlow 3s infinite; }
+    .hero-tag { font-size: 11px; background: var(--accent); color: #000; font-weight: 900; padding: 4px 10px; border-radius: 20px; display: inline-block; }
+    .hero-title { font-size: 23px; font-weight: 900; margin: 10px 0 5px; color: #fff; }
+    .hero-sub { font-size: 13px; color: #cbd5e1; margin-bottom: 14px; }
+    .open-btn { background: var(--accent); color: #000; font-weight: 900; font-size: 13px; padding: 10px 16px; border-radius: 12px; display: inline-block; }
+
+    .sec-label { font-size: 11.5px; font-weight: 800; color: var(--muted); margin-bottom: 10px; letter-spacing: 1px; text-transform: uppercase; }
+    .week-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .day-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; cursor: pointer; }
+    .day-card.today { border-color: var(--accent); background: #112119; }
+    .dc-day { font-size: 11px; color: var(--accent); font-weight: 800; }
+    .dc-title { font-size: 14.5px; font-weight: 800; margin-top: 4px; color: #fff; }
+    .dc-muscles { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+    /* Exercise Cards */
+    .back-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .back-btn { background: #1e293b; color: #fff; border: none; padding: 8px 14px; border-radius: 10px; font-weight: 800; cursor: pointer; }
+    .ex-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 15px; margin-bottom: 16px; }
+    .ex-card.all-done { border-color: var(--accent); }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .ex-cat { font-size: 10.5px; background: #1e293b; color: var(--accent); padding: 3px 8px; border-radius: 6px; font-weight: 800; }
+    .muscle-tag { font-size: 10.5px; background: rgba(56, 189, 248, 0.14); color: var(--cyan); padding: 3px 8px; border-radius: 6px; font-weight: 700; }
+    .ex-title { font-size: 18px; font-weight: 800; margin-top: 7px; }
+    .pose-diagram { margin: 11px 0; background: #070b14; border: 1px dashed #2d3748; border-radius: 14px; padding: 11px; display: flex; gap: 12px; align-items: center; }
+    .pose-diagram svg { width: 68px; height: 68px; flex-shrink: 0; background: #0f1626; border-radius: 12px; padding: 6px; }
+    .pose-steps { font-size: 12.5px; color: #cbd5e1; line-height: 1.45; }
+    .pose-steps b { color: var(--accent); }
+    .yt-btn { display: block; text-align: center; width: 100%; background: rgba(244, 63, 94, 0.15); border: 1px solid rgba(244, 63, 94, 0.5); color: #fda4af; text-decoration: none; font-size: 12.5px; font-weight: 800; padding: 10px; border-radius: 11px; margin-top: 8px; }
+    .set-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    .set-table th { font-size: 10.5px; color: var(--muted); text-align: left; padding-bottom: 5px; }
+    .set-row td { padding: 5px 3px; }
+    .set-num { font-size: 13px; font-weight: 800; color: var(--accent); }
+    .set-inp { width: 66px; background: #050810; border: 1px solid var(--border); color: #fff; padding: 6px; border-radius: 8px; font-size: 13px; text-align: center; }
+    .set-chk { width: 32px; height: 32px; border-radius: 8px; border: 2px solid var(--accent); background: transparent; color: #000; font-weight: 900; font-size: 16px; cursor: pointer; }
+    .set-chk.checked { background: var(--accent); }
+
+    /* AI Gym Coach Chat UI */
+    .ai-box { background: var(--card); border: 1.5px solid var(--cyan); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; height: calc(100vh - 205px); min-height: 420px; }
+    .ai-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 10px; }
+    .key-btn { background: #1e293b; color: var(--cyan); border: 1px solid var(--cyan); padding: 4px 9px; border-radius: 8px; font-size: 10.5px; font-weight: 800; cursor: pointer; }
+    .chat-feed { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
+    .msg { max-width: 88%; padding: 10px 13px; border-radius: 14px; font-size: 13px; line-height: 1.45; animation: fadeSlideUp 0.25s ease; }
+    .msg.bot { background: #070b14; border: 1px solid var(--border); color: #e2e8f0; align-self: flex-start; border-bottom-left-radius: 4px; }
+    .msg.bot b { color: var(--accent); }
+    .msg.user { background: var(--accent); color: #000; font-weight: 700; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .quick-chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0; scrollbar-width: none; }
+    .quick-chips::-webkit-scrollbar { display: none; }
+    .q-chip { background: #1e293b; color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.35); padding: 6px 10px; border-radius: 16px; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .chat-input-row { display: flex; gap: 8px; margin-top: 6px; }
+    .chat-inp { flex: 1; background: #060912; border: 1px solid var(--border); color: #fff; padding: 11px 12px; border-radius: 12px; font-size: 13.5px; outline: none; }
+    .chat-send { background: var(--accent); color: #000; border: none; padding: 0 16px; border-radius: 12px; font-weight: 900; font-size: 13.5px; cursor: pointer; }
+
+    /* Diet & Stats */
+    .box-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 16px; }
+    .macro-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+    .macro-card { background: #070b14; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+    .macro-val { font-size: 20px; font-weight: 900; color: var(--accent); }
+    .macro-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 700; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 12px; }
+    .cal-day { aspect-ratio: 1; background: #1e293b; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 12.5px; color: var(--muted); cursor: pointer; border: 1.5px solid transparent; }
+    .cal-day.worked { background: rgba(163, 230, 53, 0.25); color: var(--accent); font-weight: 900; border-color: var(--accent); }
+    .cal-day.selected-day { background: var(--accent); color: #000; font-weight: 900; }
+    .log-item { background: #070b14; border-left: 3px solid var(--accent); padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 12.5px; }
+
+    .timer-bar { position: fixed; bottom: 58px; left: 12px; right: 12px; max-width: 596px; margin: auto; background: #162035; border: 1px solid var(--accent); border-radius: 14px; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; z-index: 40; }
+    .timer-display { font-size: 19px; font-weight: 900; color: var(--accent); }
+    .timer-btn { background: var(--accent); color: #000; border: none; padding: 6px 10px; border-radius: 8px; font-weight: 800; font-size: 11.5px; cursor: pointer; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 54px; background: #0a0f1c; border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; z-index: 50; }
+    .nav-item { color: var(--muted); font-size: 12px; font-weight: 800; cursor: pointer; padding: 8px 6px; }
+    .nav-item.active { color: var(--accent); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- REGISTER / LOGIN SCREEN -->
+  <div class="auth-wrap" id="authScreen">
+    <div class="auth-card">
+      <div style="text-align:center;">
+        <div style="font-size:22px; font-weight:900;">⚡ DEVANSH <span style="color:var(--accent);">FITNESS AI</span></div>
+        <div style="font-size:12px; color:var(--muted); margin-top:2px;">Personal Gym & AI Transformation Portal</div>
+      </div>
+
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tabReg" onclick="switchAuth('reg')">New Register</div>
+        <div class="auth-tab" id="tabLog" onclick="switchAuth('log')">Member Login</div>
+      </div>
+
+      <div id="regForm">
+        <div class="f-group"><label>Full Name</label><input type="text" id="rName" placeholder="e.g. Devansh Singh"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:11px;">
+          <div class="f-group" style="margin:0;"><label>Mobile Number</label><input type="tel" id="rPhone" placeholder="10-digit number"></div>
+          <div class="f-group" style="margin:0;"><label>Password</label><input type="password" id="rPass" placeholder="Password"></div>
+        </div>
+        <div class="f-group">
+          <label>Select Your Goal</label>
+          <select id="rGoal">
+            <option value="gain">💪 Weight Gain + Muscle Bulk</option>
+            <option value="lean">⚡ Lean Muscle + Height Growth</option>
+            <option value="loss">🔥 Fat Loss + Six-Pack Shred</option>
+          </select>
+        </div>
+        <div class="grid-3">
+          <div class="f-group"><label>Weight (kg)</label><input type="number" id="rW" value="55"></div>
+          <div class="f-group"><label>Height (cm)</label><input type="number" id="rH" value="170"></div>
+          <div class="f-group"><label>Age (Yrs)</label><input type="number" id="rA" value="15"></div>
+        </div>
+        <button type="button" class="primary-btn" onclick="handleRegister()">Create My Gym Plan →</button>
+      </div>
+
+      <div id="logForm" class="hidden">
+        <div class="f-group"><label>Mobile Number</label><input type="tel" id="lPhone" placeholder="Registered number"></div>
+        <div class="f-group"><label>Password</label><input type="password" id="lPass" placeholder="Password"></div>
+        <button type="button" class="primary-btn" id="logBtn" onclick="handleLogin()">Login to My Workout →</button>
+      </div>
+      <div id="authMsg" style="text-align:center; font-size:12.5px; color:var(--red); margin-top:10px; font-weight:700;"></div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="mainApp" class="hidden">
+    <div class="header">
+      <div class="brand-wrap">
+        <div style="font-size:24px;">⚡</div>
+        <div class="brand-name">DEVANSH<span>FITNESS AI</span></div>
+      </div>
+      <div class="user-chip" id="userBadge" onclick="switchTab('diet')">👤 Profile</div>
+    </div>
+
+    <!-- TAB 1: WORKOUT HOME -->
+    <div class="container anim-in" id="homeView">
+      <div class="fuel-grid">
+        <div class="fuel-card">
+          <div><div class="fuel-lbl">🥩 PROTEIN</div><div class="fuel-val"><span id="protLive">0</span>/<span id="protTarget">110</span>g</div></div>
+          <button type="button" class="fuel-btn" onclick="addFuel('prot', 15)">+15g</button>
+        </div>
+        <div class="fuel-card">
+          <div><div class="fuel-lbl">💧 WATER</div><div class="fuel-val"><span id="waterLive">0</span>/<span id="waterTarget">3.5</span>L</div></div>
+          <button type="button" class="fuel-btn" style="border-color:var(--cyan); color:var(--cyan); background:rgba(56,189,248,0.12);" onclick="addFuel('water', 0.5)">+0.5L</button>
+        </div>
+      </div>
+
+      <div class="hero-split" onclick="openDayWorkout(TODAY_NAME)">
+        <div class="hero-tag" id="heroDayTag">TODAY'S PLAN</div>
+        <div class="hero-title" id="heroTitle">Loading...</div>
+        <div class="hero-sub" id="heroSub">Goal-based exercises, target muscles & YouTube tutorials</div>
+        <div class="open-btn">Start Today's Workout →</div>
+      </div>
+
+      <div class="sec-label" id="splitLabel">WEEKLY SPLIT (MON TO SAT)</div>
+      <div class="week-grid" id="weekGrid"></div>
+    </div>
+
+    <!-- TAB 2: INSIDE WORKOUT -->
+    <div class="container hidden" id="detailView">
+      <div class="back-bar">
+        <button type="button" class="back-btn" onclick="switchTab('home')">← Back</button>
+        <div>
+          <div style="font-size:11px; color:var(--accent); font-weight:800;" id="detDay">DAY</div>
+          <div style="font-size:18px; font-weight:900;" id="detTitle">Workout</div>
+        </div>
+      </div>
+      <div id="exContainer"></div>
+    </div>
+
+    <!-- TAB 3: SAVAGE HINGLISH GYM AI COACH -->
+    <div class="container hidden anim-in" id="aiView">
+      <div class="ai-box">
+        <div class="ai-header">
+          <div>
+            <div style="font-size:15px; font-weight:900; color:var(--cyan);">🤖 DEVANSH GYM AI COACH</div>
+            <div style="font-size:11px; color:var(--muted);">Hinglish Gym AI • Faltu baat pe roast 😂</div>
+          </div>
+          <button type="button" class="key-btn" onclick="setGeminiKey()">🔑 API Key</button>
+        </div>
+
+        <div class="chat-feed" id="chatFeed">
+          <div class="msg bot">
+            🔥 <b>Ram Ram Bhai!</b> Main tera Personal Gym AI Coach hoon.<br><br>
+            Mujhse <b>A to Z koi bhi workout plan, diet, muscle pump, height growth, ya injury pain</b> poochh—turant Hinglish mein bataunga! <br>
+            <i>(Gym ke alawa koi faltu bakwas mat karna warna seedha suna dunga! 😂)</i>
+          </div>
+        </div>
+
+        <div class="quick-chips">
+          <div class="q-chip" onclick="askQuick('Mujhe full A to Z custom workout plan batao')">📋 Full Workout Plan</div>
+          <div class="q-chip" onclick="askQuick('Push ups aur pull ups count kaise badhayein?')">💪 Push-Up/Pull-Up Boost</div>
+          <div class="q-chip" onclick="askQuick('Height badhane ke liye best exercises aur diet')">📏 Height Growth</div>
+          <div class="q-chip" onclick="askQuick('Ghar ke khane se protein kaise poora karein?')">🥗 Desi Protein Diet</div>
+          <div class="q-chip" onclick="askQuick('Shoulder ya wrist mein dard ho raha hai gym mein')">🩹 Pain / Injury Fix</div>
+        </div>
+
+        <div class="chat-input-row">
+          <input type="text" class="chat-inp" id="aiInput" placeholder="Gym ka sawal poochho Hinglish mein..." onkeypress="if(event.key==='Enter') sendAiMsg()">
+          <button type="button" class="chat-send" onclick="sendAiMsg()">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: DIET & PROFILE -->
+    <div class="container hidden anim-in" id="dietView">
+      <div class="box-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:18px; font-weight:900;" id="profName">Athlete</div>
+            <div style="font-size:12px; color:var(--cyan); font-weight:700;" id="profStats">55kg • 170cm</div>
+          </div>
+          <button type="button" onclick="logoutUser()" style="background:#7f1d1d; color:#fca5a5; border:none; padding:7px 12px; border-radius:10px; font-size:11.5px; font-weight:800; cursor:pointer;">Logout</button>
+        </div>
+        <div class="macro-grid">
+          <div class="macro-card"><div class="macro-val" id="resCal">2500 kcal</div><div class="macro-lbl">DAILY CALORIES</div></div>
+          <div class="macro-card"><div class="macro-val" id="resProt" style="color:var(--cyan);">110g</div><div class="macro-lbl">DAILY PROTEIN</div></div>
+          <div class="macro-card"><div class="macro-val" id="resCarb" style="color:#fb923c;">340g</div><div class="macro-lbl">CLEAN CARBS</div></div>
+          <div class="macro-card"><div class="macro-val" id="resWater" style="color:#60a5fa;">3.5 L</div><div class="macro-lbl">WATER INTAKE</div></div>
+        </div>
+        <div id="dietTipBox" style="margin-top:12px; font-size:12.5px; color:#cbd5e1; background:#070b14; padding:12px; border-radius:12px; line-height:1.5;"></div>
+      </div>
+    </div>
+
+    <!-- TAB 5: MONTH LOG -->
+    <div class="container hidden anim-in" id="statsView">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+        <div class="box-card" style="margin:0; text-align:center;">
+          <div style="font-size:26px; font-weight:900; color:var(--accent);" id="statDays">0</div>
+          <div style="font-size:11.5px; color:var(--muted); font-weight:700;">ACTIVE GYM DAYS</div>
+        </div>
+        <div class="box-card" style="margin:0; text-align:center;">
+          <div style="font-size:26px; font-weight:900; color:var(--cyan);" id="statSets">0</div>
+          <div style="font-size:11.5px; color:var(--muted); font-weight:700;">TOTAL SETS DONE</div>
+        </div>
+      </div>
+      <div class="box-card">
+        <div class="sec-label" style="color:var(--accent);" id="monthTitle">MONTHLY ATTENDANCE</div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+      <div class="box-card">
+        <div class="sec-label" style="color:var(--accent);" id="selectedDateTitle">📋 WORKOUT HISTORY</div>
+        <div id="logHistoryList"></div>
+      </div>
+    </div>
+
+    <!-- TIMER -->
+    <div class="timer-bar">
+      <div><div style="font-size:10px; color:var(--muted); font-weight:800;">PUMP REST TIMER</div><div class="timer-display" id="timerDisplay">00:45</div></div>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="timer-btn" onclick="startTimer(35)">35s</button>
+        <button type="button" class="timer-btn" onclick="startTimer(45)">45s</button>
+        <button type="button" class="timer-btn" style="background:#1e293b; color:#fff;" onclick="startTimer(60)">60s</button>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <div class="bottom-nav">
+      <div class="nav-item active" id="navHome" onclick="switchTab('home')">🏋️ Workout</div>
+      <div class="nav-item" id="navAi" onclick="switchTab('ai')">🤖 AI Coach</div>
+      <div class="nav-item" id="navDiet" onclick="switchTab('diet')">🥗 Diet</div>
+      <div class="nav-item" id="navStats" onclick="switchTab('stats')">📅 Logs</div>
+    </div>
+  </div>
+
+  <script>
+    const DIAGRAMS = {
+      pulldown: `<svg viewBox="0 0 80 80" fill="none" stroke="#a3e635" stroke-width="3.5"><line x1="10" y1="12" x2="70" y2="12"/><path d="M18 12 L28 32 L52 32 L62 12"/><circle cx="40" cy="24" r="6"/><line x1="40" y1="32" x2="40" y2="62"/></svg>`,
+      row: `<svg viewBox="0 0 80 80" fill="none" stroke="#a3e635" stroke-width="3.5"><circle cx="56" cy="22" r="6"/><path d="M51 28 L28 42 L20 64"/><path d="M46 32 L34 48 L54 48"/></svg>`,
+      push: `<svg viewBox="0 0 80 80" fill="none" stroke="#a3e635" stroke-width="3.5"><circle cx="40" cy="18" r="6"/><line x1="40" y1="25" x2="40" y2="56"/><path d="M18 38 L40 28 L62 38"/></svg>`,
+      legs: `<svg viewBox="0 0 80 80" fill="none" stroke="#a3e635" stroke-width="3.5"><circle cx="40" cy="14" r="6"/><path d="M40 21 L40 42 L24 54 L28 70"/><path d="M40 42 L56 54 L52 70"/></svg>`,
+      stretch: `<svg viewBox="0 0 80 80" fill="none" stroke="#38bdf8" stroke-width="3.5"><line x1="15" y1="10" x2="65" y2="10" stroke="#a3e635"/><circle cx="40" cy="26" r="5"/><line x1="40" y1="32" x2="40" y2="68"/></svg>`
+    };
+
+    const GAIN_DAYS = {
+      "Monday": { title: "Chest, Triceps & Push-Up Boost", muscles: "Pecs • Triceps • Push-Ups", sub: "Heavy Chest Pump + Push-Up Count Mastery", list: [
+        { cat: "PUSH-UPS", muscle: "Chest Stamina", name: "Progressive Push-Ups (Max + Slow)", yt: "how+to+increase+push+ups+count+proper+form", diag: "push", tip: "<b>Count Boost:</b> Set 1 max reps, Set 2 mein 3s slow negative, Set 3 failure tak!" },
+        { cat: "CHEST", muscle: "Middle Pecs", name: "Flat Dumbbell / Barbell Press", yt: "flat+dumbbell+bench+press+proper+form", diag: "push", tip: "<b>Kaise Karein:</b> Back halki arch, chest up, mid-chest tak lao." },
+        { cat: "CHEST", muscle: "Upper Chest", name: "Incline Dumbbell Press", yt: "incline+dumbbell+press+proper+form", diag: "push", tip: "<b>Kaise Karein:</b> Bench 30 degree angle, upper chest par load do." },
+        { cat: "CHEST", muscle: "Inner Chest", name: "Pec Deck Fly / Cable Crossover", yt: "pec+deck+fly+proper+form", diag: "push", tip: "<b>Kaise Karein:</b> Beech mein 2 second squeeze karo." },
+        { cat: "TRICEPS", muscle: "Tricep Mass", name: "Overhead Dumbbell Extension", yt: "overhead+dumbbell+tricep+extension+form", diag: "pulldown", tip: "<b>Kaise Karein:</b> Sir ke peeche poora stretch hone do." },
+        { cat: "TRICEPS", muscle: "Lateral Head", name: "Rope Tricep Pushdown", yt: "rope+tricep+pushdown+proper+form", diag: "pulldown", tip: "<b>Kaise Karein:</b> Neeche rope bahar kholo." }
+      ]},
+      "Tuesday": { title: "Back, Wings, Biceps & Pull-Ups", muscles: "Lats • Mid-Back • Biceps", sub: "V-Taper Width + Pull-Up Strength", list: [
+        { cat: "PULL-UPS", muscle: "Wings + Grip", name: "Pull-Ups & 5s Negative Pull-Ups", yt: "how+to+do+more+pull+ups+proper+form", diag: "pulldown", tip: "<b>Pull-Up Boost:</b> Normal reps ke baad jump karke upar jao aur 5s slow neeche aao." },
+        { cat: "WINGS", muscle: "Lat Width", name: "Wide-Grip Lat Pulldown", yt: "wide+grip+lat+pulldown+proper+form", diag: "pulldown", tip: "<b>Kaise Karein:</b> Upper chest tak kheecho, upar full stretch." },
+        { cat: "WINGS", muscle: "Lower Lats", name: "Single-Arm Dumbbell Row", yt: "single+arm+dumbbell+row+proper+form", diag: "row", tip: "<b>Kaise Karein:</b> Dumbbell hip ki taraf arc mein kheecho." },
+        { cat: "BACK", muscle: "Back Thickness", name: "Seated Cable Row (V-Bar)", yt: "seated+cable+row+v+bar+proper+form", diag: "row", tip: "<b>Kaise Karein:</b> Pet tak kheench kar 1s squeeze karo." },
+        { cat: "BICEPS", muscle: "Bicep Mass", name: "EZ-Bar Bicep Curl", yt: "ez+bar+bicep+curl+proper+form", diag: "row", tip: "<b>Kaise Karein:</b> Elbows lock rakh kar upar squeeze karo." },
+        { cat: "BICEPS", muscle: "Long Head Peak", name: "Incline Dumbbell Curl", yt: "incline+dumbbell+bicep+curl+form", diag: "row", tip: "<b>Kaise Karein:</b> Poora neeche stretch hone do." }
+      ]},
+      "Wednesday": { title: "Shoulders, Forearms & Abs", muscles: "3D Delts • Forearms • Core", sub: "Broad Shoulders + Thick Forearms", list: [
+        { cat: "SHOULDERS", muscle: "Front & Side Delts", name: "Seated Dumbbell Overhead Press", yt: "seated+dumbbell+shoulder+press+form", diag: "push", tip: "<b>Kaise Karein:</b> Ear level se seedha upar press karo." },
+        { cat: "SIDE DELT", muscle: "Shoulder Width", name: "Dumbbell Lateral Raises", yt: "dumbbell+lateral+raises+proper+form", diag: "push", tip: "<b>Kaise Karein:</b> Elbows shoulder height tak uthao." },
+        { cat: "FOREARMS", muscle: "Brachioradialis + Wrist", name: "Hammer Curls + Barbell Wrist Curls", yt: "forearm+workout+wrist+curls+hammer+curls", diag: "row", tip: "<b>Kaise Karein:</b> 12 Hammer curls ke turant baad 20 wrist curls lagao." },
+        { cat: "ABS", muscle: "Thick Abs", name: "Hanging Leg Raises + Cable Crunch", yt: "hanging+leg+raises+abs+proper+form", diag: "legs", tip: "<b>Kaise Karein:</b> Exhale karte hue abs squeeze karo." }
+      ]},
+      "Thursday": { title: "Chest & Triceps (High Pump)", muscles: "Upper/Lower Pecs • Triceps", sub: "Hypertrophy & Blood Flow Pump", list: [
+        { cat: "CHEST", muscle: "Upper Pecs", name: "Incline Barbell / Smith Press", yt: "incline+barbell+bench+press+form", diag: "push", tip: "<b>Kaise Karein:</b> 2 sec slow neeche, explosive upar." },
+        { cat: "CHEST", muscle: "Lower Chest", name: "Chest Dips (Lean Forward)", yt: "chest+dips+proper+form+lean+forward", diag: "push", tip: "<b>Kaise Karein:</b> Aage jhuk kar lower chest par load do." },
+        { cat: "CHEST", muscle: "Full Chest Pump", name: "Cable Crossover", yt: "cable+crossover+chest+proper+form", diag: "push", tip: "<b>Kaise Karein:</b> Neeche haath cross karke 2s squeeze." },
+        { cat: "TRICEPS", muscle: "All 3 Heads", name: "EZ-Bar Skull Crushers", yt: "ez+bar+skull+crushers+proper+form", diag: "push", tip: "<b>Kaise Karein:</b> Forehead ke paas laakar upar push karo." }
+      ]},
+      "Friday": { title: "Back, Wings, Biceps & Forearms", muscles: "Lats • Traps • Biceps • Forearms", sub: "V-Taper & Arm Size Finisher", list: [
+        { cat: "WINGS", muscle: "Lower Lats", name: "Close-Grip V-Bar Pulldown", yt: "close+grip+v+bar+lat+pulldown+form", diag: "pulldown", tip: "<b>Kaise Karein:</b> Chest up rakh kar V-bar collarbone tak lao." },
+        { cat: "WINGS", muscle: "Pure Wing Isolation", name: "Straight-Arm Cable Pulldown", yt: "straight+arm+cable+pulldown+lats+form", diag: "pulldown", tip: "<b>Kaise Karein:</b> Haath seedhe rakh kar bar thighs tak lao." },
+        { cat: "BACK", muscle: "Upper Back", name: "T-Bar / Bent-Over Barbell Row", yt: "bent+over+barbell+row+proper+form", diag: "row", tip: "<b>Kaise Karein:</b> Elbows peeche kheench kar back squeeze karo." },
+        { cat: "BICEPS", muscle: "Bicep Peak", name: "Preacher Curl", yt: "dumbbell+preacher+curl+proper+form", diag: "row", tip: "<b>Kaise Karein:</b> Arm pad par fix rakho." },
+        { cat: "FOREARMS", muscle: "Grip & Wrist", name: "Behind-The-Back Barbell Wrist Curls", yt: "behind+the+back+barbell+wrist+curl", diag: "row", tip: "<b>Kaise Karein:</b> 3 sets x 20 reps full forearm pump." }
+      ]},
+      "Saturday": { title: "Legs & Height Growth Stretching", muscles: "Quads • Hamstrings • Spine Stretch", sub: "HGH Boost + Spine Decompression", list: [
+        { cat: "QUADS", muscle: "Quads & Glutes (HGH Boost)", name: "Barbell Back Squats", yt: "barbell+back+squat+proper+form", diag: "legs", tip: "<b>Growth Tip:</b> Squats natural HGH boost karte hain." },
+        { cat: "QUADS", muscle: "Leg Mass", name: "Leg Press Machine", yt: "leg+press+machine+proper+form", diag: "legs", tip: "<b>Kaise Karein:</b> Upar knees lock mat karna." },
+        { cat: "HAMSTRINGS", muscle: "Back of Thighs", name: "Lying / Seated Leg Curl", yt: "lying+leg+curl+machine+proper+form", diag: "legs", tip: "<b>Kaise Karein:</b> Slow negative aur 1s squeeze." },
+        { cat: "CALVES", muscle: "Calves", name: "Standing Calf Raises", yt: "standing+calf+raises+proper+form", diag: "legs", tip: "<b>Kaise Karein:</b> Upar toes par 2s hold." },
+        { cat: "HEIGHT STRETCH", muscle: "Spine Decompression", name: "Pull-Up Bar Dead Hang (3 x 45s)", yt: "dead+hang+for+height+and+spine+decompression", diag: "stretch", tip: "<b>Height Tip:</b> Body dheeli chhod kar spine stretch karo." },
+        { cat: "HEIGHT STRETCH", muscle: "Spine Length", name: "Cobra Stretch + Toe Touches", yt: "cobra+stretch+and+stretching+for+height", diag: "stretch", tip: "<b>Height Tip:</b> 30s Cobra + 30s toe touch." }
+      ]},
+      "Sunday": { title: "Recovery & Height Mobility", muscles: "Spine • Posture • Growth", sub: "Rest & Stretching", list: [
+        { cat: "HEIGHT", muscle: "Posture & Spine", name: "Surya Namaskar + Cobra + Hanging", yt: "morning+stretching+routine+for+height+and+posture", diag: "stretch", tip: "<b>Goal:</b> 8-9 ghante ki neend aur high protein diet." }
+      ]}
+    };
+
+    const LOSS_DAYS = {
+      "Monday": { title: "Chest, Triceps & Fat Burn", muscles: "Pecs • Triceps • HIIT", sub: "15 Reps • 35s Fast Rest • Superset", list: [
+        { cat: "FAT BURN", muscle: "Chest + Cardio", name: "Explosive Push-Ups + Mountain Climbers", yt: "push+ups+and+mountain+climbers+fat+burn", diag: "push", tip: "<b>Fat Loss:</b> 15 Push-ups ke turant baad 30s Mountain Climbers!" },
+        { cat: "CHEST", muscle: "Upper Chest", name: "Incline Dumbbell Press (15 Reps)", yt: "incline+dumbbell+press+proper+form", diag: "push", tip: "<b>Kaise Karein:</b> Fast upar push, 2s slow neeche." },
+        { cat: "CHEST", muscle: "Chest Cuts", name: "Cable Crossover Fly (15 Reps)", yt: "cable+crossover+chest+proper+form", diag: "push", tip: "<b>Kaise Karein:</b> Constant tension aur squeeze." },
+        { cat: "TRICEPS", muscle: "Triceps", name: "Rope Pushdown + Bench Dips", yt: "rope+tricep+pushdown+proper+form", diag: "pulldown", tip: "<b>Kaise Karein:</b> Bina ruke dono lagao." }
+      ]},
+      "Tuesday": { title: "Back, Wings, Biceps & Pull-Ups", muscles: "Lats • Biceps • Core", sub: "High-Rep V-Taper Definition", list: [
+        { cat: "PULL-UPS", muscle: "Back + Stamina", name: "Assisted / Negative Pull-Ups", yt: "how+to+do+more+pull+ups+proper+form", diag: "pulldown", tip: "<b>Kaise Karein:</b> Max reps + slow negatives." },
+        { cat: "WINGS", muscle: "Lat Width", name: "Wide-Grip Lat Pulldown (15 Reps)", yt: "wide+grip+lat+pulldown+proper+form", diag: "pulldown", tip: "<b>Kaise Karein:</b> 35s rest ke saath full pump." },
+        { cat: "WINGS", muscle: "Lower Lats", name: "Straight-Arm Pulldown (15 Reps)", yt: "straight+arm+cable+pulldown+lats+form", diag: "pulldown", tip: "<b>Kaise Karein:</b> Core tight rakh kar thighs tak lao." },
+        { cat: "BACK + BICEP", muscle: "Back & Arms", name: "Seated Cable Row + EZ-Bar Curl", yt: "seated+cable+row+v+bar+proper+form", diag: "row", tip: "<b>Kaise Karein:</b> Superset mein lagao." }
+      ]},
+      "Wednesday": { title: "Shoulders, Forearms & Six-Pack Abs", muscles: "Delts • Forearms • Shredded Abs", sub: "2x Core + Shoulder Definition", list: [
+        { cat: "SHOULDERS", muscle: "3D Delts", name: "Dumbbell Press + Lateral Raise", yt: "dumbbell+lateral+raises+proper+form", diag: "push", tip: "<b>Kaise Karein:</b> 12 Press ke baad 15 Lateral raises bina rest." },
+        { cat: "FOREARMS", muscle: "Vascular Forearms", name: "Hammer Curls + Wrist Curls (20 Reps)", yt: "forearm+workout+wrist+curls+hammer+curls", diag: "row", tip: "<b>Kaise Karein:</b> High reps se veins aur cuts aate hain." },
+        { cat: "ABS SHRED", muscle: "Lower & Upper Abs", name: "Hanging Leg Raises + Russian Twists", yt: "hanging+leg+raises+abs+proper+form", diag: "legs", tip: "<b>Core:</b> 15 Leg raises + 30 Twists har set mein." }
+      ]},
+      "Thursday": { title: "Chest, Triceps & HIIT Finisher", muscles: "Pecs • Triceps • Fat Burn", sub: "High-Rep Chest + Cardio", list: [
+        { cat: "CHEST", muscle: "Full Chest", name: "Flat Dumbbell Press (15 Reps)", yt: "flat+dumbbell+bench+press+proper+form", diag: "push", tip: "<b>Kaise Karein:</b> Sirf 35s rest." },
+        { cat: "CHEST", muscle: "Inner Chest", name: "Pec Deck Fly + Close Push-Ups", yt: "pec+deck+fly+proper+form", diag: "push", tip: "<b>Kaise Karein:</b> Fly ke turant baad max push-ups." },
+        { cat: "HIIT", muscle: "Fat Burn", name: "Jumping Jacks + Burpees (3 Rounds)", yt: "burpees+proper+form+workout", diag: "legs", tip: "<b>Cardio:</b> 40s work, 20s rest." }
+      ]},
+      "Friday": { title: "Back, Wings, Biceps & Forearms", muscles: "Lats • Biceps • Forearms", sub: "High-Rep Pump & Vascularity", list: [
+        { cat: "WINGS", muscle: "Lower Lats", name: "Close-Grip V-Bar Pulldown (15 Reps)", yt: "close+grip+v+bar+lat+pulldown+form", diag: "pulldown", tip: "<b>Kaise Karein:</b> Collarbone tak kheecho." },
+        { cat: "BACK", muscle: "Upper Back", name: "Single-Arm Dumbbell Row (15 Reps)", yt: "single+arm+dumbbell+row+proper+form", diag: "row", tip: "<b>Kaise Karein:</b> Fast pace, strict form." },
+        { cat: "ARMS", muscle: "Biceps + Forearms", name: "Dumbbell Curl + Reverse Curl", yt: "reverse+barbell+curl+forearms+form", diag: "row", tip: "<b>Kaise Karein:</b> Superset mein lagao." }
+      ]},
+      "Saturday": { title: "Legs, Fat Burn & Height Stretching", muscles: "Quads • Calves • Spine Stretch", sub: "Calorie Burn Leg Day + Stretch", list: [
+        { cat: "LEGS", muscle: "Quads & Glutes", name: "Barbell / Bodyweight Squats (15 Reps)", yt: "barbell+back+squat+proper+form", diag: "legs", tip: "<b>Fat Burn:</b> Legs sabse zyada calories burn karta hai!" },
+        { cat: "LEGS", muscle: "Thighs", name: "Walking Lunges + Leg Press", yt: "dumbbell+walking+lunges+proper+form", diag: "legs", tip: "<b>Kaise Karein:</b> 20 steps lunges har set." },
+        { cat: "HEIGHT STRETCH", muscle: "Spine Stretch", name: "Dead Hang + Cobra + Toe Touch", yt: "dead+hang+for+height+and+spine+decompression", diag: "stretch", tip: "<b>Height Tip:</b> Spine stretch aur posture alignment." }
+      ]},
+      "Sunday": { title: "Active Fat Burn & Mobility", muscles: "Steps • Stretching", sub: "10,000 Steps + Stretching", list: [
+        { cat: "CARDIO", muscle: "Full Body", name: "30 Min Walk + Surya Namaskar", yt: "surya+namaskar+step+by+step+for+beginners", diag: "stretch", tip: "<b>Goal:</b> Sugar band aur 4L paani." }
+      ]}
+    };
+
+    const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const today = new Date();
+    const TODAY_NAME = DAYS[today.getDay()];
+    const TODAY_ISO = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+    let currentUser = JSON.parse(localStorage.getItem('devansh_active_user') || 'null');
+    let allHistory = JSON.parse(localStorage.getItem('devansh_all_history') || '{}');
+    let setLogs = JSON.parse(localStorage.getItem('gym_sets_' + TODAY_ISO) || '{}');
+    let fuelLogs = JSON.parse(localStorage.getItem('gym_fuel_' + TODAY_ISO) || '{"prot":0,"water":0}');
+    let savedApiKey = localStorage.getItem('devansh_gemini_key') || '';
+    let selectedCalDate = TODAY_ISO;
+    let timerInt = null;
+
+    function switchAuth(mode) {
+      document.getElementById('tabReg').classList.toggle('active', mode === 'reg');
+      document.getElementById('tabLog').classList.toggle('active', mode === 'log');
+      document.getElementById('regForm').classList.toggle('hidden', mode !== 'reg');
+      document.getElementById('logForm').classList.toggle('hidden', mode !== 'log');
+      document.getElementById('authMsg').innerText = '';
+    }
+
+    function handleRegister() {
+      const name = document.getElementById('rName').value.trim();
+      const phone = document.getElementById('rPhone').value.trim();
+      const pass = document.getElementById('rPass').value.trim();
+      const goal = document.getElementById('rGoal').value;
+      const w = parseFloat(document.getElementById('rW').value) || 55;
+      const h = parseFloat(document.getElementById('rH').value) || 170;
+      const a = parseFloat(document.getElementById('rA').value) || 15;
+
+      if (!name || !phone || !pass) {
+        document.getElementById('authMsg').innerText = "⚠️ Name, Mobile Number aur Password bharna zaroori hai!";
+        return;
+      }
+
+      const userObj = { name, phone, pass, goal, w, h, a };
+      const db = JSON.parse(localStorage.getItem('devansh_users_db') || '{}');
+      db[phone] = userObj;
+      localStorage.setItem('devansh_users_db', JSON.stringify(db));
+      localStorage.setItem('devansh_active_user', JSON.stringify(userObj));
+
+      currentUser = userObj;
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run.registerUser(userObj);
+      }
+      launchApp();
+    }
+
+    function handleLogin() {
+      const phone = document.getElementById('lPhone').value.trim();
+      const pass = document.getElementById('lPass').value.trim();
+      if (!phone || !pass) {
+        document.getElementById('authMsg').innerText = "⚠️ Number aur Password dono daalein!";
+        return;
+      }
+
+      const db = JSON.parse(localStorage.getItem('devansh_users_db') || '{}');
+      if (db[phone] && db[phone].pass === pass) {
+        currentUser = db[phone];
+        localStorage.setItem('devansh_active_user', JSON.stringify(currentUser));
+        launchApp();
+        return;
+      }
+
+      document.getElementById('logBtn').innerText = "Checking...";
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run.withSuccessHandler(res => {
+          document.getElementById('logBtn').innerText = "Login to My Workout →";
+          if (!res || !res.success) {
+            document.getElementById('authMsg').innerText = "⚠️ " + (res ? res.msg : "Account nahi mila");
+          } else {
+            currentUser = res.user;
+            localStorage.setItem('devansh_active_user', JSON.stringify(currentUser));
+            launchApp();
+          }
+        }).loginUser(phone, pass);
+      } else {
+        document.getElementById('logBtn').innerText = "Login to My Workout →";
+        document.getElementById('authMsg').innerText = "⚠️ Pehle New Register karein.";
+      }
+    }
+
+    function logoutUser() {
+      localStorage.removeItem('devansh_active_user');
+      currentUser = null;
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+    }
+
+    function addFuel(type, amt) {
+      fuelLogs[type] = Math.round((fuelLogs[type] + amt) * 10) / 10;
+      localStorage.setItem('gym_fuel_' + TODAY_ISO, JSON.stringify(fuelLogs));
+      document.getElementById('protLive').innerText = fuelLogs.prot;
+      document.getElementById('waterLive').innerText = fuelLogs.water;
+    }
+
+    function getActiveDaysMap() {
+      return (currentUser && currentUser.goal === 'loss') ? LOSS_DAYS : GAIN_DAYS;
+    }
+
+    function launchApp() {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+
+      const gKey = currentUser.goal || 'gain';
+      const daysMap = getActiveDaysMap();
+      const labelMap = { gain: "WEIGHT & MUSCLE GAIN SPLIT", lean: "LEAN MUSCLE + HEIGHT SPLIT", loss: "FAT LOSS & SHRED SPLIT" };
+
+      document.getElementById('userBadge').innerText = "👤 " + currentUser.name.split(' ')[0];
+      document.getElementById('splitLabel').innerText = labelMap[gKey] || "WEEKLY SPLIT";
+
+      const tDay = daysMap[TODAY_NAME];
+      document.getElementById('heroDayTag').innerText = "TODAY • " + TODAY_NAME.toUpperCase();
+      document.getElementById('heroTitle').innerText = tDay.title;
+      document.getElementById('heroSub').innerText = tDay.sub;
+
+      const order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+      document.getElementById('weekGrid').innerHTML = order.map(d => `
+        <div class="day-card ${d === TODAY_NAME ? 'today' : ''}" onclick="openDayWorkout('${d}')">
+          <div class="dc-day">${d.toUpperCase()} ${d === TODAY_NAME ? '• TODAY' : ''}</div>
+          <div class="dc-title">${daysMap[d].title}</div>
+          <div class="dc-muscles">${daysMap[d].muscles}</div>
+        </div>
+      `).join('');
+
+      const { w, h, a } = currentUser;
+      const tdee = Math.round(((10 * w) + (6.25 * h) - (5 * a) + 5) * 1.6);
+      const cals = (gKey === 'gain') ? (tdee + 400) : ((gKey === 'loss') ? (tdee - 350) : (tdee + 150));
+      const prot = Math.round(w * (gKey === 'lean' ? 1.8 : 2.0));
+      const carbs = Math.max(Math.round((cals - (prot * 4) - (w * 0.8 * 9)) / 4), 100);
+      const water = (w * 0.05).toFixed(1);
+
+      document.getElementById('protLive').innerText = fuelLogs.prot;
+      document.getElementById('waterLive').innerText = fuelLogs.water;
+      document.getElementById('protTarget').innerText = prot;
+      document.getElementById('waterTarget').innerText = water;
+
+      document.getElementById('profName').innerText = currentUser.name;
+      document.getElementById('profStats').innerText = `${w}kg • ${h}cm • ${a} Yrs • ${gKey.toUpperCase()}`;
+      document.getElementById('resCal').innerText = cals + " kcal";
+      document.getElementById('resProt').innerText = prot + "g";
+      document.getElementById('resCarb').innerText = carbs + "g";
+      document.getElementById('resWater').innerText = water + " L";
+      document.getElementById('dietTipBox').innerHTML = (gKey === 'loss')
+        ? "✂️ <b>Fat Loss Diet:</b> Sugar aur fried food zero rakho. Paneer, Soya, Dahi, Eggs/Dal aur Salad zyada lo."
+        : "🔥 <b>Muscle & Height Diet:</b> Banana + Milk + Peanut Butter shake, Paneer, Soya Chunks, Dahi aur 8 ghante ki neend!";
+    }
+
+    function openDayWorkout(day) {
+      const gKey = currentUser.goal || 'gain';
+      const daysMap = getActiveDaysMap();
+      const dayObj = daysMap[day];
+      const defReps = (gKey === 'loss') ? '15' : '12';
+
+      document.getElementById('homeView').classList.add('hidden');
+      document.getElementById('aiView').classList.add('hidden');
+      document.getElementById('dietView').classList.add('hidden');
+      document.getElementById('statsView').classList.add('hidden');
+      document.getElementById('detailView').classList.remove('hidden');
+      document.getElementById('detDay').innerText = day.toUpperCase();
+      document.getElementById('detTitle').innerText = dayObj.title;
+
+      document.getElementById('exContainer').innerHTML = dayObj.list.map((ex, eIdx) => {
+        let rowsHtml = "";
+        let doneSets = 0;
+        for (let s = 1; s <= 3; s++) {
+          const k = `${gKey}_${day}_${eIdx}_s${s}`;
+          const st = setLogs[k] || { w: '', r: defReps, done: false };
+          if (st.done) doneSets++;
+          rowsHtml += `
+            <tr class="set-row">
+              <td class="set-num">Set ${s}</td>
+              <td><input class="set-inp" type="text" placeholder="kg/bw" value="${st.w}" onchange="updSet('${k}','w',this.value)"></td>
+              <td><input class="set-inp" type="number" value="${st.r}" onchange="updSet('${k}','r',this.value)"></td>
+              <td style="text-align:right;"><button type="button" class="set-chk ${st.done ? 'checked' : ''}" onclick="toggleSet('${day}',${eIdx},${s})">${st.done ? '✓' : ''}</button></td>
+            </tr>`;
+        }
+        return `
+          <div class="ex-card ${doneSets === 3 ? 'all-done' : ''}">
+            <div class="badge-row"><span class="ex-cat">${ex.cat} • ${doneSets}/3 SETS</span><span class="muscle-tag">🎯 ${ex.muscle}</span></div>
+            <div class="ex-title">${ex.name}</div>
+            <div class="pose-diagram">${DIAGRAMS[ex.diag] || DIAGRAMS.push}<div class="pose-steps">${ex.tip}</div></div>
+            <a class="yt-btn" href="https://www.youtube.com/results?search_query=${ex.yt}" target="_blank" rel="noopener noreferrer">▶ Watch Video Tutorial on YouTube</a>
+            <table class="set-table"><tr><th>SET</th><th>WEIGHT</th><th>REPS</th><th style="text-align:right;">DONE</th></tr>${rowsHtml}</table>
+          </div>`;
+      }).join('');
+    }
+
+    function updSet(k, field, val) {
+      if (!setLogs[k]) setLogs[k] = { w: '', r: '12', done: false };
+      setLogs[k][field] = val;
+      localStorage.setItem('gym_sets_' + TODAY_ISO, JSON.stringify(setLogs));
+    }
+
+    function toggleSet(day, eIdx, s) {
+      const gKey = currentUser.goal || 'gain';
+      const daysMap = getActiveDaysMap();
+      const defReps = (gKey === 'loss') ? '15' : '12';
+      const k = `${gKey}_${day}_${eIdx}_s${s}`;
+      if (!setLogs[k]) setLogs[k] = { w: '', r: defReps, done: false };
+      setLogs[k].done = !setLogs[k].done;
+      localStorage.setItem('gym_sets_' + TODAY_ISO, JSON.stringify(setLogs));
+      openDayWorkout(day);
+
+      if (setLogs[k].done) {
+        startTimer(gKey === 'loss' ? 35 : 45);
+        const ex = daysMap[day].list[eIdx];
+        const summary = `${ex.name} (Set ${s}: ${setLogs[k].w || 'BW'} x ${setLogs[k].r} reps)`;
+        if (!allHistory[TODAY_ISO]) allHistory[TODAY_ISO] = [];
+        allHistory[TODAY_ISO].push({ split: daysMap[day].title, exercise: summary });
+        localStorage.setItem('devansh_all_history', JSON.stringify(allHistory));
+
+        if (typeof google !== 'undefined' && google.script && google.script.run) {
+          google.script.run.logWorkout({ phone: currentUser.phone, day: day, split: daysMap[day].title, exercise: summary, setsReps: "Set " + s });
+        }
+      }
+    }
+
+    // REAL GEMINI AI + FALLBACK HINGLISH GYM COACH
+    function setGeminiKey() {
+      const k = prompt("Apni Free Gemini API Key paste karo (Google AI Studio se milti hai):", savedApiKey);
+      if (k !== null) {
+        savedApiKey = k.trim();
+        localStorage.setItem('devansh_gemini_key', savedApiKey);
+        alert(savedApiKey ? "✅ Live Gemini AI Key save ho gayi!" : "Built-in Smart AI active hai.");
+      }
+    }
+
+    function askQuick(text) {
+      document.getElementById('aiInput').value = text;
+      sendAiMsg();
+    }
+
+    function sendAiMsg() {
+      const inp = document.getElementById('aiInput');
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = '';
+
+      const feed = document.getElementById('chatFeed');
+      feed.innerHTML += `<div class="msg user">${q}</div>`;
+      const loadId = 'ai_load_' + Date.now();
+      feed.innerHTML += `<div class="msg bot" id="${loadId}">⚡ Coach soch raha hai...</div>`;
+      feed.scrollTop = feed.scrollHeight;
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(res => {
+            const el = document.getElementById(loadId);
+            if (res && !res.useFallback && res.reply) {
+              el.innerHTML = res.reply;
+            } else {
+              el.innerHTML = generateLocalGymReply(q.toLowerCase());
+            }
+            feed.scrollTop = feed.scrollHeight;
+          })
+          .withFailureHandler(() => {
+            const el = document.getElementById(loadId);
+            el.innerHTML = generateLocalGymReply(q.toLowerCase());
+            feed.scrollTop = feed.scrollHeight;
+          })
+          .askGeminiGymCoach(q, currentUser, savedApiKey);
+      } else {
+        setTimeout(() => {
+          document.getElementById(loadId).innerHTML = generateLocalGymReply(q.toLowerCase());
+          feed.scrollTop = feed.scrollHeight;
+        }, 250);
+      }
+    }
+
+    function generateLocalGymReply(q) {
+      const gymKeywords = [
+        'gym', 'workout', 'exercise', 'chest', 'back', 'wings', 'lats', 'bicep', 'tricep', 'shoulder', 'delt',
+        'leg', 'squat', 'abs', 'core', 'six pack', 'forearm', 'wrist', 'pushup', 'push up', 'push-up',
+        'pullup', 'pull up', 'pull-up', 'protein', 'diet', 'calorie', 'weight', 'gain', 'loss', 'fat', 'bulk',
+        'muscle', 'pump', 'height', 'stretch', 'hanging', 'pain', 'dard', 'injury', 'stamina', 'creatine',
+        'whey', 'paneer', 'soya', 'egg', 'banana', 'milk', 'plan', 'split', 'set', 'rep', 'rest', 'cardio',
+        'warm', 'machine', 'dumbbell', 'barbell', 'cable', 'pulldown', 'row', 'bench', 'fly', 'curl', 'deadlift',
+        'body', 'fitness', 'supplement', 'water', 'sleep', 'recovery', 'hgh', 'ram', 'hi', 'hello', 'bhai', 'help'
+      ];
+
+      if (!gymKeywords.some(w => q.includes(w))) {
+        return "😂 <b>Chalega ja bhosdike!</b><br>Main sirf <b>DEVANSH FITNESS</b> ka Gym & Diet AI Coach hoon. Padhai, love-shove, movie ya faltu ke kaam mere paas mat la—sirf workout, muscle pump, height, ya diet poochh!";
+      }
+
+      const uName = currentUser ? currentUser.name.split(' ')[0] : 'Bhai';
+      const uWeight = currentUser ? currentUser.w : 55;
+      const uGoal = currentUser ? currentUser.goal : 'gain';
+
+      if (q.includes('pain') || q.includes('dard') || q.includes('injury')) {
+        return `🩹 <b>Injury & Pain Fix (${uName}):</b><br>1. Jis exercise mein sharp dard ho use <b>turant roko</b>—ego lifting mat karo.<br>2. <b>Shoulder dard:</b> Heavy overhead press chhod kar sirf Light Lateral Raises aur Face Pulls karo.<br>3. <b>Wrist/Forearm dard:</b> Wrist wrap pehno aur 2 din warm water compress karo.`;
+      }
+      if (q.includes('height') || q.includes('stretch') || q.includes('lamba')) {
+        return `📏 <b>Height Growth A-to-Z Formula:</b><br>1. <b>Daily Decompression:</b> Pull-up bar par roz <b>3 × 45 sec Dead Hang</b> (body dheeli chhod kar latko).<br>2. <b>Yoga & Stretch:</b> Subah 5 round Surya Namaskar + Cobra Stretch + Toe Touch.<br>3. <b>HGH Boost:</b> Saturday ko Squats kabhi skip mat karo, aur daily <b>8-9 ghante ki deep sleep</b> + Milk/Dahi/Paneer lo!`;
+      }
+      if (q.includes('push') || q.includes('pull')) {
+        return `💪 <b>Push-Ups & Pull-Ups Count Double Kaise Karein:</b><br>• <b>Push-Ups:</b> Roz 3 sets max reps lagao. Aakhiri set mein <b>3 second slow neeche jao</b> aur ghutno par aakar 10 extra reps nikalo.<br>• <b>Pull-Ups:</b> Jump karke upar jao aur <b>5 second rok kar slow neeche aao (Negatives)</b>—15 din mein count double ho jayega!`;
+      }
+      if (q.includes('protein') || q.includes('diet') || q.includes('calorie') || q.includes('khana')) {
+        const pNeed = Math.round(uWeight * 1.9);
+        return `🥗 <b>${uName} Ka Desi ${pNeed}g Protein Plan:</b><br>• <b>Morning:</b> 2 Banana + 300ml Milk + 2 tbsp Peanut Butter Shake (22g Protein)<br>• <b>Lunch:</b> 100g Paneer / Dal + 3 Roti + Dahi (28g Protein)<br>• <b>Post-Workout:</b> 50g Soya Chunks bhurji ya 4 Boiled Eggs (26g Protein)<br>• <b>Dinner:</b> Ghar ki Sabzi-Roti + 1 Glass Milk (20g Protein)`;
+      }
+      if (q.includes('plan') || q.includes('split') || q.includes('a to z')) {
+        return `📋 <b>Tera Custom A-to-Z Split (${uGoal.toUpperCase()}):</b><br>• <b>Mon:</b> Chest + Triceps + Push-Up Mastery<br>• <b>Tue:</b> Back + Wings + Biceps + Pull-Ups<br>• <b>Wed:</b> Shoulders + Forearms + Abs<br>• <b>Thu:</b> Chest + Triceps (High Pump)<br>• <b>Fri:</b> Back + Wings + Biceps + Forearms<br>• <b>Sat:</b> Legs + Height Growth Stretching`;
+      }
+      return `⚡ <b>Coach Tip (${uName}):</b><br>Tere <b>${uWeight}kg</b> weight aur <b>${uGoal.toUpperCase()}</b> goal ke hisaab se har exercise ke 3 sets (10-15 reps) proper form mein lagao, sets ke beech <b>45 second rest</b> rakho taaki full pump aaye, aur daily <b>${Math.round(uWeight * 1.9)}g protein</b> poora karo!`;
+    }
+
+    function switchTab(tab) {
+      document.getElementById('homeView').classList.toggle('hidden', tab !== 'home');
+      document.getElementById('detailView').classList.add('hidden');
+      document.getElementById('aiView').classList.toggle('hidden', tab !== 'ai');
+      document.getElementById('dietView').classList.toggle('hidden', tab !== 'diet');
+      document.getElementById('statsView').classList.toggle('hidden', tab !== 'stats');
+
+      document.getElementById('navHome').classList.toggle('active', tab === 'home');
+      document.getElementById('navAi').classList.toggle('active', tab === 'ai');
+      document.getElementById('navDiet').classList.toggle('active', tab === 'diet');
+      document.getElementById('navStats').classList.toggle('active', tab === 'stats');
+      if (tab === 'stats') loadStats();
+    }
+
+    function loadStats() {
+      renderCalendarAndLogs();
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run.withSuccessHandler(res => {
+          if (res && res.logsByDate) {
+            Object.keys(res.logsByDate).forEach(dt => { allHistory[dt] = res.logsByDate[dt]; });
+            localStorage.setItem('devansh_all_history', JSON.stringify(allHistory));
+            renderCalendarAndLogs();
+          }
+        }).getStats(currentUser.phone);
+      }
+    }
+
+    function selectCalendarDate(dateStr) {
+      selectedCalDate = dateStr;
+      renderCalendarAndLogs();
+    }
+
+    function renderCalendarAndLogs() {
+      const y = today.getFullYear(), m = today.getMonth();
+      document.getElementById('monthTitle').innerText = today.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }).toUpperCase() + " (TAP DATE)";
+      const totalDays = new Date(y, m + 1, 0).getDate();
+      const workedDates = Object.keys(allHistory).filter(dt => allHistory[dt] && allHistory[dt].length > 0);
+      let totalSets = 0;
+      workedDates.forEach(dt => { totalSets += allHistory[dt].length; });
+
+      document.getElementById('statDays').innerText = workedDates.length;
+      document.getElementById('statSets').innerText = totalSets;
+
+      let h = "";
+      for (let d = 1; d <= totalDays; d++) {
+        const ds = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const cls = "cal-day" + (workedDates.includes(ds) ? " worked" : "") + (ds === selectedCalDate ? " selected-day" : "");
+        h += `<div class="${cls}" onclick="selectCalendarDate('${ds}')">${d}</div>`;
+      }
+      document.getElementById('calGrid').innerHTML = h;
+
+      document.getElementById('selectedDateTitle').innerText = "📋 LOGS FOR: " + selectedCalDate;
+      const dayLogs = allHistory[selectedCalDate] || [];
+      const listEl = document.getElementById('logHistoryList');
+      if (dayLogs.length === 0) {
+        listEl.innerHTML = `<div style="font-size:12.5px; color:var(--muted);">Is date (${selectedCalDate}) par koi workout record nahi hai.</div>`;
+      } else {
+        listEl.innerHTML = dayLogs.map(item => `
+          <div class="log-item">
+            <div style="font-size:10.5px; color:var(--cyan); font-weight:800;">${item.split}</div>
+            <div style="margin-top:2px;">✅ <b>${item.exercise}</b></div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function startTimer(sec) {
+      clearInterval(timerInt);
+      let r = sec;
+      const tick = () => {
+        document.getElementById('timerDisplay').innerText = `${String(Math.floor(r / 60)).padStart(2, '0')}:${String(r % 60).padStart(2, '0')}`;
+        if (r-- <= 0) {
+          clearInterval(timerInt);
+          document.getElementById('timerDisplay').innerText = "GO! NEXT SET 🔥";
+        }
+      };
+      tick();
+      timerInt = setInterval(tick, 1000);
+    }
+
+    if (currentUser) { launchApp(); }
+  </script>
+</body>
+</html>
